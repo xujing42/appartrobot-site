@@ -8,7 +8,6 @@ Le script peut être relancé autant de fois que nécessaire.
 """
 import json
 import re
-from datetime import date
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
@@ -50,13 +49,22 @@ for page in pages:
     page.write_text(html, encoding="utf-8")
 
 if domaine:
-    aujourdhui = date.today().isoformat()
+    mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+            "septembre", "octobre", "novembre", "décembre"]
+
+    def derniere_maj(page):
+        """Date « Mis à jour le 23 décembre 2026 » de la page, ou rien si elle n'en a pas."""
+        m = re.search(r"Mis à jour le (\d{1,2})(?:er)? (\w+) (\d{4})", page.read_text(encoding="utf-8"))
+        if not m or m.group(2) not in mois:
+            return ""
+        return f"<lastmod>{m.group(3)}-{mois.index(m.group(2)) + 1:02d}-{int(m.group(1)):02d}</lastmod>"
+
     urls = []
     for page in pages:
         if page.name == "mentions-legales.html":
             continue
         chemin = "/" if page.name == "index.html" else "/" + page.stem
-        urls.append(f"  <url><loc>{domaine}{chemin}</loc><lastmod>{aujourdhui}</lastmod></url>")
+        urls.append(f"  <url><loc>{domaine}{chemin}</loc>{derniere_maj(page)}</url>")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

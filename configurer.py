@@ -41,7 +41,7 @@ for page in pages:
 
     html = CANONICAL.sub("", html)
     if domaine:
-        chemin = "/" if page.name == "index.html" else "/" + page.name
+        chemin = "/" if page.name == "index.html" else "/" + page.stem
         html = html.replace(
             '<link rel="stylesheet" href="style.css">',
             f'<link rel="canonical" href="{domaine}{chemin}">\n<link rel="stylesheet" href="style.css">',
@@ -55,7 +55,7 @@ if domaine:
     for page in pages:
         if page.name == "mentions-legales.html":
             continue
-        chemin = "/" if page.name == "index.html" else "/" + page.name
+        chemin = "/" if page.name == "index.html" else "/" + page.stem
         urls.append(f"  <url><loc>{domaine}{chemin}</loc><lastmod>{aujourdhui}</lastmod></url>")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

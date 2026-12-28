@@ -22,7 +22,8 @@ if domaine and not domaine.startswith("https://"):
 BOUTON = re.compile(r'<a class="btn( pending)?" data-aff="([^"]+)" href="[^"]*"')
 CANONICAL = re.compile(r'\n<link rel="canonical" href="[^"]*">')
 
-pages = sorted(SITE.glob("*.html"))
+# 404.html : page d'erreur, ni canonical ni sitemap
+pages = sorted(p for p in SITE.glob("*.html") if p.name != "404.html")
 manquants = set()
 
 for page in pages:

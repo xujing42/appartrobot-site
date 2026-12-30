@@ -9,13 +9,18 @@
     "rampe-succebuy-4-cm": "",
     "xiaomi-robot-vacuum-6-max": "",
     "xiaomi-robot-vacuum-s40-pro": "",
-    "roborock-q7-m5": ""
+    "roborock-q7-m5": "",
+    "roborock-qrevo-edge-2": "",
+    "roborock-saros-10r": "",
+    "eufy-c10": "",
+    "ecovacs-t50-pro-omni-gen3": ""
   },
   "publies": {
     "robot-aspirateur-seuil-de-porte-haut": "2026-12-16",
     "seuil-simple-ou-double-robot-aspirateur": "2026-12-16",
     "roborock-saros-20-ou-qrevo-curv-2-pro": "2026-12-16",
     "rampe-de-seuil-pour-robot-aspirateur-laquelle-et-quand-ca-suffit": "2026-12-23",
-    "quel-robot-aspirateur-laveur-sans-station-choisir": "2026-12-28"
+    "quel-robot-aspirateur-laveur-sans-station-choisir": "2026-12-28",
+    "robot-aspirateur-ultra-plat-moins-de-8-cm": "2026-12-30"
   }
 }

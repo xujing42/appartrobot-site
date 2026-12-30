@@ -10,6 +10,7 @@ Lit config.json, puis met à jour les fichiers du dossier site/ :
 - données structurées (JSON-LD) pour Google. La date de première publication est gardée dans config.json (« publies »).
 Le script peut être relancé autant de fois que nécessaire.
 """
+import hashlib
 import html as html_lib
 import json
 import re
@@ -147,10 +148,22 @@ def habiller(page, html):
     return re.sub(r'(<div class="answer">.*?</div>)', lambda m: m.group(1) + som, html, count=1, flags=re.S)
 
 
+def sans_version(html):
+    return re.sub(r"\?v=[0-9a-f]{8}", "", html)
+
+
+def avec_version(html):
+    """Ajoute ?v=… aux fichiers du site : les visiteurs reçoivent tout de suite la nouvelle version."""
+    def v(m):
+        f = SITE / m.group(2).lstrip("/")
+        return f'{m.group(1)}/{m.group(2).lstrip("/")}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}"' if f.exists() else m.group(0)
+    return re.sub(r'((?:href|src|srcset)=")(/?(?:style\.css|accueil\.js|img/[a-z0-9-]+\.svg))"', v, html)
+
+
 manquants = set()
 
 for page in pages:
-    html = page.read_text(encoding="utf-8")
+    html = sans_version(page.read_text(encoding="utf-8")).replace('href="/style.css"', 'href="style.css"')
 
     def remplacer(m):
         cle = m.group(2)
@@ -177,11 +190,11 @@ for page in pages:
     html = JSONLD.sub("", html)
     if domaine:
         html = html.replace("\n</head>", donnees(page, html) + "\n</head>", 1)
-    html = habiller(page, html)
+    html = avec_version(habiller(page, html))
     page.write_text(html, encoding="utf-8")
 
 erreur = SITE / "404.html"
-erreur.write_text(habiller(erreur, erreur.read_text(encoding="utf-8")), encoding="utf-8")
+erreur.write_text(avec_version(habiller(erreur, sans_version(erreur.read_text(encoding="utf-8")))), encoding="utf-8")
 
 (ICI / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

@@ -20,3 +20,8 @@ Les boutons « Voir le prix du jour » restent cachés tant qu'il n'y a pas de l
 
 ## Avant de publier
 Revérifie les prix du jour cités dans les guides (ils datent du 16/12/2026).
+
+## Le design
+- `dessins.py` crée les dessins de `site/img/`. Un guide sans dessin utilise `defaut.svg`.
+- `configurer.py` ajoute tout seul l'en-tête, le pied de page, le dessin et le sommaire des guides, et l'image des cartes de l'accueil.
+- `site/accueil.js` contient les chiffres de l'outil de l'accueil : à corriger en même temps que les guides.

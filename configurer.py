@@ -6,12 +6,14 @@ Lit config.json, puis met à jour les fichiers du dossier site/ :
 - balise canonical sur chaque page, sitemap.xml et robots.txt quand le domaine est renseigné ;
 - liens internes : « page.html » devient « /page », l'adresse finale servie par Cloudflare (sans redirection) ;
 - bloc « À lire aussi » en bas de chaque guide (guides listés dans index.html) ;
+- habillage commun : en-tête, pied de page, dessin (site/img/, créé par dessins.py), sommaire ;
 - données structurées (JSON-LD) pour Google. La date de première publication est gardée dans config.json (« publies »).
 Le script peut être relancé autant de fois que nécessaire.
 """
 import html as html_lib
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
@@ -30,7 +32,7 @@ CANONICAL = re.compile(r'\n<link rel="canonical" href="[^"]*">')
 pages = sorted(p for p in SITE.glob("*.html") if p.name != "404.html")
 
 LIEN = re.compile(r'href="/?([a-z0-9-]+)\.html(#[^"]*)?"')
-CARTE = re.compile(r'<a class="card" href="/?([a-z0-9-]+?)(?:\.html)?">\s*<strong>(.*?)</strong>', re.S)
+CARTE = re.compile(r'<a class="card" href="/?([a-z0-9-]+?)(?:\.html)?">\s*(?:<img[^>]*>\s*)?<strong>(.*?)</strong>', re.S)
 A_LIRE = re.compile(r'\n  <!-- a-lire-aussi -->.*?<!-- /a-lire-aussi -->', re.S)
 JSONLD = re.compile(r'\n<script type="application/ld\+json">.*?</script>', re.S)
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
@@ -84,6 +86,67 @@ def donnees(page, texte):
         return ""
     return '\n<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
+
+ENTETE = '''<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/"><img src="/img/icone.svg" alt="" width="32" height="32">AppartRobot</a>
+    <nav>
+      <a href="/#guides">Guides</a>
+      <a href="/methode">Ma méthode</a>
+    </nav>
+  </div>
+</header>'''
+PIED = '''<footer class="site-footer">
+  <div class="inner">
+    <p>Certains liens de ce site sont affiliés : si tu achètes en passant par eux, je peux recevoir une commission du marchand. Tu paies le même prix.</p>
+    <nav>
+      <a href="/methode">Ma méthode</a>
+      <a href="/mentions-legales">Mentions légales</a>
+    </nav>
+  </div>
+</footer>'''
+TETE_LIENS = ('<!-- habillage --><link rel="icon" href="/img/icone.svg" type="image/svg+xml">'
+              '<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>'
+              '<meta property="og:site_name" content="AppartRobot"><meta property="og:title" content="{titre}">'
+              '<meta property="og:image" content="{domaine}/img/partage.png"><meta name="twitter:card" content="summary_large_image"><!-- /habillage -->')
+
+
+def dessin(slug):
+    return slug if (SITE / "img" / f"{slug}.svg").exists() else "defaut"
+
+
+def ancre(texte):
+    t = html_lib.unescape(re.sub(r"<[^>]+>", "", texte)).lower()
+    t = unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:60].strip("-")
+
+
+def habiller(page, html):
+    """En-tête, pied, dessins et sommaire communs. Rien à écrire à la main dans les guides."""
+    slug, guide = page.stem, page.stem in [g[0] for g in guides]
+    html = re.sub(r'<header class="site-header">.*?</header>', lambda m: ENTETE, html, flags=re.S)
+    html = re.sub(r'<footer class="site-footer">.*?</footer>', lambda m: PIED, html, flags=re.S)
+    html = re.sub(r"\n<!-- habillage -->.*?<!-- /habillage -->", "", html, flags=re.S)
+    titre = re.search(r"<title>(.*?)</title>", html, re.S).group(1).replace('"', "&quot;")
+    html = html.replace("\n</head>", "\n" + TETE_LIENS.format(titre=titre, domaine=domaine) + "\n</head>", 1)
+    if slug == "index":
+        return re.sub(r'(<a class="card" href="/([a-z0-9-]+)">)\s*(?:<img[^>]*>\s*)?<strong>',
+                      lambda m: f'{m.group(1)}\n      <img src="/img/{dessin(m.group(2))}.svg" alt="" width="860" height="440" loading="lazy">\n      <strong>', html)
+    html = re.sub(r"<main[^>]*>", f'<main class="{"guide" if guide else "page"}">', html)
+    if not guide:
+        return html
+    html = re.sub(r"\n<!-- tete -->.*?<!-- /tete -->", "", html, flags=re.S)
+    d = dessin(slug)
+    html = html.replace("\n<article>", f'\n<!-- tete --><figure class="tete"><picture><source media="(max-width: 700px)" srcset="/img/{d}.svg">'
+                        f'<img src="/img/{d}-large.svg" alt="" width="1800" height="360"></picture></figure><!-- /tete -->\n<article>', 1)
+    html = re.sub(r"<h2(?: id=\"[^\"]*\")?>(.*?)</h2>", lambda m: f'<h2 id="{ancre(m.group(1))}">{m.group(1)}</h2>', html, flags=re.S)
+    html = re.sub(r"\n  <!-- sommaire -->.*?<!-- /sommaire -->", "", html, flags=re.S)
+    points = [(a, t) for a, t in re.findall(r'<h2 id="([^"]*)">(.*?)</h2>', html, re.S) if t not in ("Sources", "À lire aussi")]
+    som = ('\n  <!-- sommaire --><nav class="sommaire" aria-label="Dans ce guide"><div><b>Dans ce guide</b><ul>'
+           + "".join(f'<li><a href="#{a}">{re.sub(r"<[^>]+>", "", t)}</a></li>' for a, t in points) + "</ul></div></nav><!-- /sommaire -->")
+    return re.sub(r'(<div class="answer">.*?</div>)', lambda m: m.group(1) + som, html, count=1, flags=re.S)
+
+
 manquants = set()
 
 for page in pages:
@@ -114,7 +177,11 @@ for page in pages:
     html = JSONLD.sub("", html)
     if domaine:
         html = html.replace("\n</head>", donnees(page, html) + "\n</head>", 1)
+    html = habiller(page, html)
     page.write_text(html, encoding="utf-8")
+
+erreur = SITE / "404.html"
+erreur.write_text(habiller(erreur, erreur.read_text(encoding="utf-8")), encoding="utf-8")
 
 (ICI / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

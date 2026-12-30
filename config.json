@@ -13,7 +13,8 @@
     "roborock-qrevo-edge-2": "",
     "roborock-saros-10r": "",
     "eufy-c10": "",
-    "ecovacs-t50-pro-omni-gen3": ""
+    "ecovacs-t50-pro-omni-gen3": "",
+    "ecovacs-t80s-omni": ""
   },
   "publies": {
     "robot-aspirateur-seuil-de-porte-haut": "2026-12-16",
@@ -21,6 +22,7 @@
     "roborock-saros-20-ou-qrevo-curv-2-pro": "2026-12-16",
     "rampe-de-seuil-pour-robot-aspirateur-laquelle-et-quand-ca-suffit": "2026-12-23",
     "quel-robot-aspirateur-laveur-sans-station-choisir": "2026-12-28",
-    "robot-aspirateur-ultra-plat-moins-de-8-cm": "2026-12-30"
+    "robot-aspirateur-ultra-plat-moins-de-8-cm": "2026-12-30",
+    "robot-aspirateur-laveur-parquet-vitrifie-huile-cire": "2026-12-30"
   }
 }

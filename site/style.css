@@ -84,6 +84,12 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 40px; border-radius: 
 .card strong { display: block; font-family: var(--titre); font-weight: 680; font-size: 21px; line-height: 1.2; letter-spacing: -.01em; margin-bottom: 6px; text-wrap: balance; }
 .card:first-child strong { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.08; letter-spacing: -.02em; margin-top: 20px; }
 .card span { color: var(--gris); font-size: 17px; line-height: 1.45; display: block; }
+@media (min-width: 861px) {
+  .card:nth-child(3n+1):last-child:not(:first-child) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 28px; }
+  .card:nth-child(3n+1):last-child:not(:first-child) img { grid-row: 1 / -1; margin: 0; }
+  .card:nth-child(3n+1):last-child:not(:first-child) strong { grid-area: 2 / 2; font-size: 28px; }
+  .card:nth-child(3n+1):last-child:not(:first-child) span { grid-area: 3 / 2; }
+}
 .card:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 .confiance { background: var(--platre); margin-top: 88px; }

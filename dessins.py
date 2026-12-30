@@ -115,6 +115,19 @@ def s_base(h):
                 avant=base + '<path fill="#bfe0ea" opacity=".75" d="M-420 1h340v9h-340q-8-4 0-9z"/>' + robot(-190, 9.9))
 
 
+def etiquette(x, y, texte):
+    lw = 15 * len(texte) + 24
+    return (f'<path fill="#143642" d="M{x-lw/2} {y}h{lw}v40h{-lw}z"/><text x="{x}" y="{y+29}" text-anchor="middle" font-family="Hanken Grotesk,Segoe UI,Roboto,Arial,sans-serif" font-weight="700" font-size="26" fill="#fff">{texte}</text>')
+
+
+def s_parquet(h):
+    ronde = '<path fill="#8fcbe0" d="M58 0q-6-44 40-44t40 44z"/><path fill="#d9f0f7" d="M74-14q0-18 16-20-8 10-8 20z"/>'
+    bue = '<path fill="#6e4118" opacity=".75" d="M232 2h128q-4 50-64 50t-64-50z"/><path fill="#8fcbe0" d="M256 1q4-13 40-13t40 13z"/>'
+    return dict(murs="", sols=[(-9999, 9999, "p")],
+                avant='<path fill="#bfe0ea" opacity=".75" d="M-420 1h110v8h-110z"/>' + robot(-330, 8) + ronde + bue
+                + etiquette(98, -104, "vitrifié") + etiquette(296, -104, "huilé, ciré"))
+
+
 def s_defaut(h):
     return dict(murs=porte(190, h), sols=[(-9999, 222, "p"), (222, 9999, "t")], avant=barre(190, 2, 64) + robot(-190, 8))
 
@@ -125,6 +138,7 @@ SCENES = {
     "seuil-simple-ou-double-robot-aspirateur": s_double,
     "roborock-saros-20-ou-qrevo-curv-2-pro": s_duel,
     "rampe-de-seuil-pour-robot-aspirateur-laquelle-et-quand-ca-suffit": s_rampe,
+    "robot-aspirateur-laveur-parquet-vitrifie-huile-cire": s_parquet,
     "robot-aspirateur-ultra-plat-moins-de-8-cm": s_plat,
     "quel-robot-aspirateur-laveur-sans-station-choisir": s_base,
 }

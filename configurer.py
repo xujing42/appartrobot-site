@@ -71,7 +71,7 @@ def donnees(page, texte):
         d = {"@context": "https://schema.org", "@type": "WebSite", "name": "AppartRobot",
              "url": domaine + "/", "inLanguage": "fr"}
     elif page.stem in [g[0] for g in guides]:
-        h1 = html_lib.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1>(.*?)</h1>", texte, re.S).group(1))).strip()
+        h1 = html_lib.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1>(.*?)</h1>", texte, re.S).group(1))).replace("\u00a0", " ").strip()
         desc = re.search(r'<meta name="description" content="([^"]*)"', texte)
         maj = date_maj(texte)
         publie = publies.setdefault(page.stem, maj)
@@ -148,6 +148,16 @@ def habiller(page, html):
     return re.sub(r'(<div class="answer">.*?</div>)', lambda m: m.group(1) + som, html, count=1, flags=re.S)
 
 
+def espaces(html):
+    """Espaces insécables avant : ; ? ! » et les unités, pour ne jamais commencer une ligne par « : »."""
+    debut, corps = html.split("<body>", 1)
+    bouts = re.split(r"(<script.*?</script>|<svg.*?</svg>|<[^>]+>)", corps, flags=re.S)
+    for i in range(0, len(bouts), 2):
+        t = re.sub(r" ([:;?!»€])", "\u00a0\\1", bouts[i])
+        bouts[i] = re.sub(r"« ", "«\u00a0", re.sub(r"(\d) (cm|mm|Pa|ml|g)\b", "\\1\u00a0\\2", t))
+    return debut + "<body>" + "".join(bouts)
+
+
 def sans_version(html):
     return re.sub(r"\?v=[0-9a-f]{8}", "", html)
 
@@ -190,7 +200,7 @@ for page in pages:
     html = JSONLD.sub("", html)
     if domaine:
         html = html.replace("\n</head>", donnees(page, html) + "\n</head>", 1)
-    html = avec_version(habiller(page, html))
+    html = avec_version(espaces(habiller(page, html)))
     page.write_text(html, encoding="utf-8")
 
 erreur = SITE / "404.html"
